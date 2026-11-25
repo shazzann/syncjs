@@ -2,7 +2,7 @@
 
 Marketing site for SyncJS, built on the SyncJS design system v2.1 (light theme, Geist + Geist Mono, deep teal).
 
-**Stack:** Next.js 16 (App Router, fully static) · React 19 · TypeScript · Tailwind CSS 4 · MDX blog · Resend for the contact form. Deploys to Vercel with zero config.
+**Stack:** Next.js 16 (App Router, fully static) · React 19 · TypeScript · Tailwind CSS 4 · MDX blog · Nodemailer (Gmail) for the contact form. Deploys to Vercel with zero config.
 
 ## Run it
 
@@ -41,7 +41,7 @@ Everything marked `PLACEHOLDER` in `src/content/` must be replaced. The design s
 - [ ] Domain, email, location, founding year, social links (`site.ts`)
 - [ ] Hero product image: `HeroDashboard` in `src/components/product-frame.tsx` is a coded mock-up; swap for a real screenshot if you have one
 - [ ] Logo: `brand/syncjs-logo.jpg` is converted to transparent PNGs by `npm run brand:assets`. Get an SVG trace for sharper rendering and print
-- [ ] Resend: verify your domain at resend.com, then set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` in Vercel
+- [ ] Contact form: create a Gmail App Password (myaccount.google.com/apppasswords), then set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Vercel
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain (canonical URLs, sitemap, social cards depend on it)
 - [ ] Submit `https://<domain>/sitemap.xml` in Google Search Console
 

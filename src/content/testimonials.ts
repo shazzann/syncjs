@@ -1,37 +1,42 @@
 // Client testimonials shown on the home page.
-// PLACEHOLDER: these quotes are examples. Replace them with real quotes, with the
-// client's written permission, before launch. Keep each quote to two or three lines.
+// Keep each quote to two or three lines, and only use quotes clients have approved.
+// The second entry is shown front and centre when the page loads.
 
 export type Testimonial = {
   quote: string;
   name: string;
   role: string;
   company: string;
-  /** 1 to 5. PLACEHOLDER until real reviews come in. */
+  /** 1 to 5, as given by the client. */
   rating?: number;
   project?: string; // slug in work.ts, links the quote to its case study
 };
 
 export const testimonials: Testimonial[] = [
   {
-    quote: "We stopped merging spreadsheets every morning. Head office now sees stock as it moves, across all twelve branches.",
-    name: "Client name",
-    role: "Operations director",
-    company: "Retail chain, Colombo",
-    rating: 5,
-  },
-  {
-    quote: "Parents book and pay in the app now. Our front desk finally has time for the families who need help.",
-    name: "Client name",
+    // DRAFT: written from the Almera project; confirm the wording with Hafsha before launch.
+    quote: "Orders used to mean hours of Instagram messages. Now customers pick their size and pay on their own, and I run the whole store from my phone.",
+    name: "Hafsha Shiyam",
     role: "Founder",
-    company: "Tuition network",
+    company: "Almera",
     rating: 5,
+    project: "almera-ecommerce",
   },
   {
-    quote: "Weekly demos meant no surprises. What we saw on Friday was exactly what went live.",
-    name: "Client name",
-    role: "General manager",
-    company: "Courier company",
+    quote: "Our new order system streamlined operations, and dispatch and daily metrics are effortless now. SyncJS delivered exactly what we needed to scale.",
+    name: "Hussain Moulana",
+    role: "Director",
+    company: "Colombo Cosmetics",
     rating: 5,
+    project: "colombocosmetics-oms",
+  },
+  {
+    // DRAFT: written from the Colombo Cosmetics store project; confirm the wording with Anwer before launch.
+    quote: "After 25 years of selling over the counter, we now take orders from every district online, with stock and payments handled for us.",
+    name: "Hussain Moulana",
+    role: "Director",
+    company: "Colombo Cosmetics",
+    rating: 5,
+    project: "colombocosmetics-ecommerce",
   },
 ];

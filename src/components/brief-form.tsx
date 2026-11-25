@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { sendContact, type ContactState } from "@/app/actions/contact";
+import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = ["E-commerce", "AI and WhatsApp automation", "Website", "Web or mobile app", "Support retainer"];
@@ -20,8 +21,25 @@ export function BriefForm() {
   const done = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (state.status === "success") done.current?.focus();
-  }, [state.status]);
+    if (state.status === "success" || state.status === "mailto") done.current?.focus();
+    if (state.status === "mailto" && state.href) window.location.href = state.href;
+  }, [state.status, state.href]);
+
+  if (state.status === "mailto") {
+    return (
+      <div ref={done} tabIndex={-1} role="status" className="flex min-h-[420px] flex-col justify-center outline-none">
+        <p className="text-[14px] text-link">Almost there</p>
+        <p className="mt-3 text-[32px] leading-tight font-medium tracking-[-0.03em] text-ink">Your email app should open with the brief ready. Just press send.</p>
+        <p className="mt-3 text-[16px] text-ink-muted">
+          Nothing opened?{" "}
+          <a href={state.href} className="text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            Open the email
+          </a>{" "}
+          or write to {site.email}.
+        </p>
+      </div>
+    );
+  }
 
   if (state.status === "success") {
     return (

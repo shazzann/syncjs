@@ -135,8 +135,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-padding-top: 88px;
-    scroll-behavior: smooth; /* fallback before JS loads; Lenis takes over */
+    scroll-padding-top: 72px;
   }
   body {
     font-family: var(--font-sans);

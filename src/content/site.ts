@@ -7,7 +7,7 @@ export const site = {
   description:
     "SyncJS designs, builds and looks after websites, web apps and internal tools for growing businesses. Fixed scope, weekly demos, the same people after launch.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://syncjs.com").replace(/\/$/, ""), // PLACEHOLDER domain
-  email: "hello@syncjs.com", // PLACEHOLDER
+  email: "syncjs.dev@gmail.com",
   phone: "" as string, // optional, e.g. "+94 77 000 0000"
   location: { city: "Colombo", country: "Sri Lanka", countryCode: "LK" }, // PLACEHOLDER
   foundedYear: 2024, // PLACEHOLDER
@@ -18,12 +18,16 @@ export const site = {
   ],
 } as const;
 
+// Blog is hidden for now: no nav links, no sitemap entries, and /blog returns 404.
+// Set to true to bring it back.
+export const showBlog = false;
+
 export const nav = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/#services" },
   { label: "About", href: "/about" },
-  { label: "Blog", href: "/blog" },
-] as const;
+  ...(showBlog ? [{ label: "Blog", href: "/blog" }] : []),
+];
 
 export function absoluteUrl(path = "/") {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;

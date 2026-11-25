@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { JsonLd, PageHeader } from "@/components/ui";
-import { absoluteUrl, site } from "@/content/site";
+import { absoluteUrl, showBlog, site } from "@/content/site";
 import { formatDate, getAllPosts } from "@/lib/blog";
 import { breadcrumbJsonLd, organizationId, pageMetadata } from "@/lib/seo";
 
@@ -11,6 +12,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function BlogPage() {
+  if (!showBlog) notFound();
   const posts = await getAllPosts();
   return (
     <>

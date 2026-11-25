@@ -1,11 +1,13 @@
 import { formatDate, getAllPosts, getPost } from "@/lib/blog";
 import { renderOg, ogSize } from "@/lib/og";
+import { showBlog } from "@/content/site";
 
 export const alt = "SyncJS blog post";
 export const size = ogSize;
 export const contentType = "image/png";
 
 export async function generateStaticParams() {
+  if (!showBlog) return [];
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 

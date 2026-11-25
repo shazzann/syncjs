@@ -1,8 +1,9 @@
+import Image from "next/image";
 import { ClientMarquee } from "@/components/client-marquee";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd, PageHeader, Section } from "@/components/ui";
 import { absoluteUrl, site } from "@/content/site";
-import { founders } from "@/content/team";
+import { founders, initials } from "@/content/team";
 import { breadcrumbJsonLd, organizationId, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -46,14 +47,23 @@ export default function AboutPage() {
       <PageHeader title="A small studio that keeps client, team and code in step." lead={`Founded in ${site.location.city} in ${site.foundedYear}. We build software growing businesses can rely on.`} />
 
       <Section id="founders-title" label="Founders">
-        <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2">
+        <ul className="grid max-w-[720px] gap-x-8 gap-y-14 sm:grid-cols-2">
           {founders.map((f, i) => (
-            <li key={f.name} data-reveal style={{ ["--d" as string]: i }}>
-              <h3 className="text-[22px] leading-7 font-medium tracking-[-0.02em] text-ink">{f.name}</h3>
+            <li key={f.photo ?? `${f.name}-${i}`} data-reveal style={{ ["--d" as string]: i }}>
+              <div className="relative aspect-square overflow-hidden rounded-[20px] bg-ink">
+                {f.photo ? (
+                  <Image src={f.photo} alt={`${f.name}, ${f.role}`} fill sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                ) : (
+                  <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[56px] font-medium tracking-[-0.04em] text-canvas/80">
+                    {initials(f.name)}
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-6 text-[22px] leading-7 font-medium tracking-[-0.02em] text-ink">{f.name}</h3>
               <p className="mt-1 text-[14px] text-ink-muted">{f.role}</p>
               <p className="mt-4 max-w-[44ch] text-[15px] leading-6 text-ink-muted">{f.bio}</p>
-              {f.links && (
-                <p className="mt-4 flex gap-5">
+              {f.links && f.links.length > 0 && (
+                <p className="mt-5 flex gap-2">
                   {f.links.map((l) => (
                     <a
                       key={l.href}
@@ -61,9 +71,10 @@ export default function AboutPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${f.name} on ${l.label}`}
-                      className="text-[14px] text-ink capitalize underline decoration-ink/20 underline-offset-4 transition-colors hover:decoration-ink"
+                      className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/15 px-4 text-[13px] text-ink transition-colors hover:border-ink/40"
                     >
                       {l.label}
+                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
                     </a>
                   ))}
                 </p>

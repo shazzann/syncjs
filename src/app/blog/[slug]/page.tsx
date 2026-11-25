@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/cta-band";
 import { Chip, JsonLd } from "@/components/ui";
-import { absoluteUrl } from "@/content/site";
+import { absoluteUrl, showBlog } from "@/content/site";
 import { formatDate, getAllPosts, getPost } from "@/lib/blog";
 import { breadcrumbJsonLd, organizationId, pageMetadata } from "@/lib/seo";
 
@@ -12,6 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
+  if (!showBlog) return [];
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const post = await getPost((await params).slug);
-  if (!post) notFound();
+  if (!post || !showBlog) notFound();
   const { meta, Content } = post;
 
   return (

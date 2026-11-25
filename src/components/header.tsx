@@ -45,7 +45,7 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <div className="container-site grid h-16 grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]">
+      <div className="container-site flex h-16 items-center gap-10 lg:gap-12">
         <Logo />
 
         <nav aria-label="Main" className="hidden md:block">
@@ -68,7 +68,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-end">
+        <div className="ml-auto flex items-center justify-end">
           <span className="hidden md:block">
             <Link href="/contact" className={buttonClass("primary", "sm")}>
               Book a call

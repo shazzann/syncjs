@@ -1,8 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { z } from "zod";
+import { site } from "@/content/site";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name, so we know who to reply to.").max(120),
@@ -16,7 +17,9 @@ const schema = z.object({
 });
 
 export type ContactState = {
-  status: "idle" | "success" | "error";
+  status: "idle" | "success" | "error" | "mailto";
+  /** With status "mailto": a prefilled email to open when the form can't send by itself. */
+  href?: string;
   message?: string;
   errors?: Partial<Record<"name" | "email" | "company" | "message", string>>;
   values?: Partial<Record<"name" | "email" | "company" | "message", string>>;
@@ -69,32 +72,42 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
     .filter(Boolean)
     .slice(0, 8);
   const building = interests.length ? interests.join(", ") : "-";
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
+  // Sent through Gmail with an App Password (myaccount.google.com/apppasswords).
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/s+/g, "");
+  const to = process.env.CONTACT_TO_EMAIL || user;
 
-  if (!apiKey || !to || !from) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[contact] Resend not configured; enquiry logged instead:", { ...parsed.data, interests });
-      return { status: "success" };
-    }
-    console.error("[contact] RESEND_API_KEY, CONTACT_TO_EMAIL or CONTACT_FROM_EMAIL is missing.");
-    return { status: "error", values: raw, message: "The form isn't working right now. Email us directly instead." };
+  // Until Gmail is set up, hand the brief to the visitor's own email app, already written.
+  if (!user || !pass || !to) {
+    const subject = `Project enquiry from ${name}${company ? ` (${company})` : ""}`;
+    const body = `${message}
+
+Building: ${building}
+
+${name}${company ? `, ${company}` : ""}
+${email}`;
+    return { status: "mailto", values: raw, href: `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
   }
 
-  const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({
-    from,
-    to,
-    replyTo: email,
-    subject: `New enquiry from ${name}${company ? ` (${company})` : ""}${interests.length ? `: ${building}` : ""}`,
-    text: `Name: ${name}\nEmail: ${email}\nCompany: ${company ?? "-"}\nBuilding: ${building}\n\n${message}`,
-    html: `<p><strong>Name:</strong> ${escape(name)}<br><strong>Email:</strong> ${escape(email)}<br><strong>Company:</strong> ${escape(company ?? "-")}<br><strong>Building:</strong> ${escape(building)}</p><p style="white-space:pre-wrap">${escape(message)}</p>`,
-  });
+  const subject = `New enquiry from ${name}${company ? ` (${company})` : ""}${interests.length ? `: ${building}` : ""}`;
+  try {
+    const transport = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    await transport.sendMail({
+      from: { name: `${site.name} website`, address: user },
+      to,
+      replyTo: { name, address: email },
+      subject,
+      text: `Name: ${name}
+Email: ${email}
+Company: ${company ?? "-"}
+Building: ${building}
 
-  if (error) {
-    console.error("[contact] Resend error", error);
-    return { status: "error", values: raw, message: "We couldn't send that. Try again, or email us directly." };
+${message}`,
+      html: `<p><strong>Name:</strong> ${escape(name)}<br><strong>Email:</strong> ${escape(email)}<br><strong>Company:</strong> ${escape(company ?? "-")}<br><strong>Building:</strong> ${escape(building)}</p><p style="white-space:pre-wrap">${escape(message)}</p>`,
+    });
+  } catch (err) {
+    console.error("[contact] Gmail send failed", err);
+    return { status: "error", values: raw, message: `We couldn't send that. Try again, or email ${site.email}.` };
   }
   return { status: "success" };
 }

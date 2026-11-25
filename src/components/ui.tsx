@@ -100,7 +100,7 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section id={anchor} aria-labelledby={id} className={cx("container-site scroll-mt-16", className)}>
+    <section id={anchor} aria-labelledby={id} className={cx("container-site", className)}>
       <div className="grid gap-8 border-t border-ink/10 pt-8 pb-20 md:pb-28 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-3">
           <div className="lg:sticky lg:top-24">

@@ -14,7 +14,7 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const l = new Lenis({ duration: 1.1, smoothWheel: true, anchors: { offset: -72 } });
+    const l = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true });
     lenis.current = l;
     let raf = requestAnimationFrame(function loop(t) {
       l.raf(t);
@@ -27,12 +27,29 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // New page: start at the top (or at the hash target) without a long glide.
+  // New page: reset Lenis to the top (or the hash target) once the new page has rendered,
+  // otherwise it keeps gliding toward the previous page's scroll position.
   useEffect(() => {
     const l = lenis.current;
     if (!l) return;
-    if (window.location.hash) l.scrollTo(window.location.hash, { offset: -72 });
-    else l.scrollTo(0, { immediate: true });
+    l.stop();
+    const hash = window.location.hash;
+    // Exact position: section top minus the 72px header (Lenis would otherwise add CSS scroll margins on top).
+    const toHash = () => {
+      const el = hash ? document.querySelector(hash) : null;
+      l.scrollTo(el ? el.getBoundingClientRect().top + window.scrollY - 72 : 0, { immediate: true, force: true });
+    };
+    const id = requestAnimationFrame(() => {
+      l.resize();
+      toHash();
+      l.start();
+    });
+    // Hash links from another page: re-aim once images and fonts have settled the layout.
+    const settle = hash ? setTimeout(toHash, 400) : undefined;
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(settle);
+    };
   }, [pathname]);
 
   return null;

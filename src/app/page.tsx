@@ -69,7 +69,7 @@ export default function HomePage() {
       </section>
 
       {/* Services: bento, E-commerce as the featured tile */}
-      <section id="services" aria-labelledby="services-title" className="container-site scroll-mt-16 pb-20 md:pb-28">
+      <section id="services" aria-labelledby="services-title" className="container-site pb-20 md:pb-28">
         <div className="border-t border-ink/10 pt-8">
           <p className="text-[15px] font-medium text-ink">Services</p>
           <h2 id="services-title" data-reveal className="mt-6 max-w-[18ch] text-[40px] leading-[1.02] font-medium tracking-[-0.045em] text-ink md:text-[64px]">

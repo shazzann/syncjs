@@ -17,7 +17,7 @@ export type StaggerTestimonial = {
   photo?: string;
 };
 
-const initials = (name: string) =>
+const initials = (name = "") =>
   name
     .split(/\s+/)
     .filter(Boolean)

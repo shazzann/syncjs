@@ -6,6 +6,7 @@ import { ScreenSlider } from "@/components/screen-slider";
 import { JsonLd, Section, StatRow } from "@/components/ui";
 import { ProjectCard } from "@/components/work-card";
 import { absoluteUrl } from "@/content/site";
+import { testimonials } from "@/content/testimonials";
 import { caseStudies, getCaseStudy } from "@/content/work";
 import { withProjectImage } from "@/lib/project-images";
 import { breadcrumbJsonLd, organizationId, pageMetadata } from "@/lib/seo";
@@ -40,6 +41,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const i = caseStudies.findIndex((c) => c.slug === work.slug);
   const next = caseStudies.length > 1 ? withProjectImage(caseStudies[(i + 1) % caseStudies.length]!) : null;
 
+  const quote = testimonials.find((t) => t.project === work.slug);
   const images = [...(work.image ? [work.image] : []), ...(work.gallery ?? [])];
 
   // Only show the details we actually have.
@@ -145,6 +147,29 @@ export default async function CaseStudyPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+            </Section>
+          )}
+
+          {quote && (
+            <Section id="quote-title" label="Client view">
+              <figure data-reveal className="max-w-[44ch]">
+                <blockquote className="text-[24px] leading-[1.4] font-medium tracking-[-0.02em] text-ink md:text-[30px]">&ldquo;{quote.quote}&rdquo;</blockquote>
+                <figcaption className="mt-6 flex items-center gap-4">
+                  <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas">
+                    {quote.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((p) => p[0])
+                      .join("")}
+                  </span>
+                  <span>
+                    <span className="block text-[16px] font-semibold text-ink">{quote.name}</span>
+                    <span className="block text-[14px] text-ink-muted">
+                      {quote.role}, {quote.company}
+                    </span>
+                  </span>
+                </figcaption>
+              </figure>
             </Section>
           )}
         </div>
