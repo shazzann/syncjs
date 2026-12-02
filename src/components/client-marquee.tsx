@@ -4,7 +4,7 @@ import { partners } from "@/content/partners";
 
 function Logo({ p }: { p: Partner }) {
   const mark = p.logo ? (
-    <Image src={p.logo} alt={p.name} width={240} height={96} className="h-9 w-auto max-w-[180px] object-contain opacity-55 grayscale transition-[opacity,filter] duration-300 hover:opacity-100 hover:grayscale-0 md:h-11" />
+    <Image src={p.logo} alt={p.name} width={240} height={96} className="marquee-logo h-9 w-auto max-w-[180px] object-contain transition-[opacity,filter] duration-300 md:h-11" />
   ) : (
     <span className="text-[20px] font-medium tracking-[-0.02em] whitespace-nowrap text-ink/35 md:text-[22px]">{p.name}</span>
   );
