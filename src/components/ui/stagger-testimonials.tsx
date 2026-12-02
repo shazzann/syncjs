@@ -155,19 +155,20 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
 
   return (
     <div className="container-site">
-      <div
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Client testimonials"
-        aria-live="polite"
-        tabIndex={0}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={(e) => finishDrag(e, false)}
-        onPointerCancel={(e) => finishDrag(e, true)}
-        onKeyDown={onKeyDown}
-        className="relative h-[460px] touch-pan-y select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:h-[480px]"
-      >
+      <div className="relative">
+        <div
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Client testimonials"
+          aria-live="polite"
+          tabIndex={0}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={(e) => finishDrag(e, false)}
+          onPointerCancel={(e) => finishDrag(e, true)}
+          onKeyDown={onKeyDown}
+          className="relative h-[460px] touch-pan-y select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:h-[480px]"
+        >
         {items.map((t, i) => {
           const d = offset(i);
           const visible = Math.abs(d) <= 1;
@@ -199,6 +200,24 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
             </div>
           );
         })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Previous testimonial"
+          className="absolute top-1/2 left-0 z-30 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-canvas/90 text-ink backdrop-blur-sm transition-colors hover:border-ink hover:bg-ink hover:text-canvas md:flex"
+        >
+          <ChevronLeft size={20} strokeWidth={1.75} />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Next testimonial"
+          className="absolute top-1/2 right-0 z-30 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-canvas/90 text-ink backdrop-blur-sm transition-colors hover:border-ink hover:bg-ink hover:text-canvas md:flex"
+        >
+          <ChevronRight size={20} strokeWidth={1.75} />
+        </button>
       </div>
 
       <div className="mt-3 flex items-center justify-center gap-1.5 md:hidden" aria-hidden="true">
@@ -227,26 +246,10 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
           )}
         </div>
 
-        <div className="hidden items-center justify-center gap-5 md:flex">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous testimonial"
-            className="flex size-14 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas"
-          >
-            <ChevronLeft size={20} strokeWidth={1.75} />
-          </button>
+        <div className="hidden items-center justify-center md:flex">
           <span className="text-[15px] text-ink-muted tabular-nums">
             <span className="font-semibold text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
           </span>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next testimonial"
-            className="flex size-14 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas"
-          >
-            <ChevronRight size={20} strokeWidth={1.75} />
-          </button>
         </div>
 
         {clients.length > 0 && (
