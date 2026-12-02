@@ -28,7 +28,7 @@ export const founders: Person[] = [
     role: "Co-founder · product and delivery",
     bio: "Runs discovery, scope and weekly demos, and is the person clients call. Previously led product for a regional fintech.",
     focus: ["discovery", "product design", "delivery"],
-    photo: "/team/cofounder-2-686d7eb2.webp",
+    photo: "/team/cofounder-2-5130c1c8.webp",
     links: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/jisfaaz/" },
       { label: "GitHub", href: "https://github.com/jisfaazahmed" },

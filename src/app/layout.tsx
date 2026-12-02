@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="top-sentinel" aria-hidden="true" className="absolute top-0 h-px w-px" />
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <Header />
-        <main id="main" className="relative flex-1">
+        <main id="main" className="relative flex-1 overflow-x-clip">
           {children}
         </main>
         <RevealObserver />
