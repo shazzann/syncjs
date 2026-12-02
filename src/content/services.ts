@@ -2,13 +2,14 @@
 
 export type Service = {
   slug: string;
-  icon: "Globe" | "AppWindow" | "Smartphone" | "Palette" | "LayoutDashboard" | "ShoppingCart" | "Cloud" | "Plug" | "LifeBuoy";
+  icon: "Globe" | "AppWindow" | "Smartphone" | "Palette" | "LayoutDashboard" | "ShoppingCart" | "Cloud" | "Plug" | "LifeBuoy" | "Search";
   name: string;
   line: string;
   detail: string;
   deliverables: string[];
   stack: string[];
   timeline: string;
+  startingPrice: string;
 };
 
 export const services: Service[] = [
@@ -21,6 +22,7 @@ export const services: Service[] = [
     deliverables: ["Storefront and checkout", "Card, COD and bank transfer", "Admin for orders and stock"],
     stack: ["next.js", "supabase", "payments.lk / payhere"],
     timeline: "4-10 weeks",
+    startingPrice: "From LKR 50,000",
   },
   {
     slug: "ai-whatsapp-automation",
@@ -31,6 +33,7 @@ export const services: Service[] = [
     deliverables: ["WhatsApp ordering and booking flows", "AI assistants trained on your products", "Reminders, follow-ups and order updates"],
     stack: ["whatsapp cloud api", "ai assistants", "node.js"],
     timeline: "2-6 weeks",
+    startingPrice: "From LKR 35,000",
   },
   {
     slug: "websites",
@@ -41,6 +44,7 @@ export const services: Service[] = [
     deliverables: ["Design and copy structure", "CMS your team can use", "SEO and analytics set up"],
     stack: ["next.js", "sanity", "vercel"],
     timeline: "3-6 weeks",
+    startingPrice: "From LKR 30,000",
   },
   {
     slug: "web-apps",
@@ -51,6 +55,7 @@ export const services: Service[] = [
     deliverables: ["Product design", "Auth, roles and payments", "Dashboards and reports"],
     stack: ["react", "node.js", "postgres"],
     timeline: "8-16 weeks",
+    startingPrice: "From LKR 120,000",
   },
   {
     slug: "mobile-apps",
@@ -61,6 +66,18 @@ export const services: Service[] = [
     deliverables: ["iOS and Android builds", "Installable web apps", "Push notifications"],
     stack: ["react native", "expo", "pwa"],
     timeline: "6-14 weeks",
+    startingPrice: "From LKR 100,000",
+  },
+  {
+    slug: "seo",
+    icon: "Search",
+    name: "SEO",
+    line: "Technical SEO, structured data and content structure that help customers find you on Google.",
+    detail: "Audits, speed fixes, schema markup and search-focused landing pages built to bring in steady organic leads.",
+    deliverables: ["Technical SEO and speed audit", "Schema markup and Google Search Console", "Keyword structure and monthly reporting"],
+    stack: ["technical seo", "json-ld", "search console"],
+    timeline: "2-4 weeks setup / ongoing",
+    startingPrice: "From LKR 10,000 / mo",
   },
 ];
 

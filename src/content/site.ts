@@ -8,7 +8,11 @@ export const site = {
     "SyncJS designs, builds and looks after websites, web apps and internal tools for growing businesses. Fixed scope, weekly demos, the same people after launch.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://syncjs.com").replace(/\/$/, ""), // PLACEHOLDER domain
   email: "syncjs.dev@gmail.com",
-  phone: "" as string, // optional, e.g. "+94 77 000 0000"
+  phone: "+94 77 127 2725",
+  phones: [
+    { label: "+94 77 127 2725", href: "tel:+94771272725" },
+    { label: "+94 77 065 1964", href: "tel:+94770651964" },
+  ],
   location: { city: "Colombo", country: "Sri Lanka", countryCode: "LK" }, // PLACEHOLDER
   foundedYear: 2024, // PLACEHOLDER
   responseTime: "Replies within one working day.",

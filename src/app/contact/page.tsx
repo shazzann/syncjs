@@ -50,6 +50,20 @@ export default function ContactPage() {
               </dd>
             </div>
             <div className="border-b border-ink/10 py-7">
+              <dt className="text-[13px] tracking-wide text-ink-muted uppercase">Phone</dt>
+              <dd className="mt-3 space-y-3">
+                {site.phones.map((p) => (
+                  <div key={p.href} className="flex items-center justify-between gap-4">
+                    <a href={p.href} className="group inline-flex min-w-0 items-center gap-2 text-[20px] font-medium tracking-[-0.02em] text-ink tabular-nums md:text-[24px]">
+                      <span className="truncate">{p.label}</span>
+                      <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true" className="flex-none text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
+                    <CopyButton text={p.label} />
+                  </div>
+                ))}
+              </dd>
+            </div>
+            <div className="border-b border-ink/10 py-7">
               <dt className="text-[13px] tracking-wide text-ink-muted uppercase">Studio</dt>
               <dd className="mt-3 flex items-center justify-between gap-4">
                 <span className="text-[20px] font-medium text-ink">

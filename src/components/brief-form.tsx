@@ -6,7 +6,7 @@ import { sendContact, type ContactState } from "@/app/actions/contact";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
-const OPTIONS = ["E-commerce", "AI and WhatsApp automation", "Website", "Web or mobile app", "Support retainer"];
+const OPTIONS = ["E-commerce", "AI and WhatsApp automation", "Website", "Web or mobile app", "SEO", "Support retainer"];
 const MAX = 5000;
 
 const field =

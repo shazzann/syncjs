@@ -53,6 +53,12 @@ export function organizationJsonLd() {
     slogan: site.tagline,
     email: site.email,
     ...(site.phone ? { telephone: site.phone } : {}),
+    contactPoint: site.phones.map((p) => ({
+      "@type": "ContactPoint",
+      telephone: p.label,
+      contactType: "sales",
+      areaServed: site.location.countryCode,
+    })),
     foundingDate: String(site.foundedYear),
     address: {
       "@type": "PostalAddress",
@@ -60,7 +66,7 @@ export function organizationJsonLd() {
       addressCountry: site.location.countryCode,
     },
     areaServed: "Worldwide",
-    knowsAbout: ["Web development", "Web applications", "Internal tools", "Mobile apps", "Next.js", "React", "Node.js", "PostgreSQL"],
+    knowsAbout: ["Web development", "Web applications", "Internal tools", "Mobile apps", "SEO", "Next.js", "React", "Node.js", "PostgreSQL"],
     sameAs: site.social.map((s) => s.href),
   };
 }

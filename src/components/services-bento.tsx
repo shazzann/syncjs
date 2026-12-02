@@ -1,13 +1,14 @@
 import type { Service } from "@/content/services";
 import { ButtonLink, cx } from "./ui";
 
-/* Tile looks, in order: the featured dark tile, then three quieter variations. */
+/* Tile looks, in order: the featured dark tile, then five balanced variations across a 6-card bento. */
 const looks = [
-  { tile: "bg-ink text-canvas lg:col-span-7 lg:row-span-2", muted: "text-on-brand-muted", chip: "border-canvas/15 text-on-brand-muted", rule: "border-canvas/10" },
-  { tile: "bg-surface border border-ink/10 lg:col-span-5", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10" },
-  { tile: "bg-highlight/60 lg:col-span-5", muted: "text-brand/70", chip: "border-brand/15 text-brand/80", rule: "border-brand/10" },
-  { tile: "bg-surface border border-ink/10 lg:col-span-6", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10" },
-  { tile: "bg-surface-muted lg:col-span-6", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10" },
+  { tile: "bg-ink text-canvas lg:col-span-7 lg:row-span-2", muted: "text-on-brand-muted", chip: "border-canvas/15 text-on-brand-muted", rule: "border-canvas/10", price: "text-action-on-brand" },
+  { tile: "bg-surface border border-ink/10 lg:col-span-5", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10", price: "text-ink" },
+  { tile: "bg-highlight/60 lg:col-span-5", muted: "text-brand/70", chip: "border-brand/15 text-brand/80", rule: "border-brand/10", price: "text-brand" },
+  { tile: "bg-surface border border-ink/10 lg:col-span-4", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10", price: "text-ink" },
+  { tile: "bg-surface-muted lg:col-span-4", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10", price: "text-ink" },
+  { tile: "bg-surface border border-ink/10 md:col-span-2 lg:col-span-4", muted: "text-ink-muted", chip: "border-ink/10 text-ink-muted", rule: "border-ink/10", price: "text-ink" },
 ];
 
 /* Services as a bento: the first service in services.ts is the large dark feature tile,
@@ -30,8 +31,9 @@ export function ServicesBento({ services }: { services: Service[] }) {
               look.tile,
             )}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-baseline justify-between gap-4">
               <span className={cx("text-[13px] tabular-nums", look.muted)}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={cx("font-mono text-[13px] font-medium tabular-nums", look.price)}>{s.startingPrice}</span>
             </div>
 
             <h3
