@@ -5,7 +5,7 @@
 // Structure from the stagger-testimonials template and the reference design; SyncJS colours, no glow.
 
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 
 export type StaggerTestimonial = {
@@ -50,7 +50,7 @@ function Card({ t, active }: { t: StaggerTestimonial; active: boolean }) {
       <figcaption className={cn("mt-auto flex items-center gap-4 border-t pt-6", active ? "border-canvas/15" : "border-line")}>
         {t.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={t.photo} alt="" className="size-12 flex-none rounded-xl object-cover" />
+          <img src={t.photo} alt="" draggable={false} className="size-12 flex-none rounded-xl object-cover" />
         ) : (
           <span
             aria-hidden="true"
@@ -73,6 +73,11 @@ function Card({ t, active }: { t: StaggerTestimonial; active: boolean }) {
 
 export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTestimonial[]; clients?: string[] }) {
   const [active, setActive] = useState(Math.min(1, items.length - 1));
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragRef = useRef<{ id: number; startX: number; startY: number; startTime: number; axis: "x" | "y" | null } | null>(null);
+  const justDraggedRef = useRef(false);
+
   const n = items.length;
   const go = (step: number) => setActive((a) => (a + step + n) % n);
 
@@ -87,30 +92,108 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
     return d;
   };
 
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (n <= 1 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    dragRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startTime: performance.now(), axis: null };
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (drag.axis === null) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag.axis = "y";
+        return;
+      }
+      drag.axis = "x";
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture failure on synthetic/unsupported pointers.
+      }
+      setIsDragging(true);
+    }
+    if (drag.axis === "x") {
+      setDragX(Math.max(-240, Math.min(240, dx)));
+    }
+  };
+
+  const finishDrag = (e: PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    if (drag.axis === "x") {
+      if (!cancelled) {
+        const dx = e.clientX - drag.startX;
+        const dt = Math.max(1, performance.now() - drag.startTime);
+        const vx = Math.abs(dx) / dt;
+        if (Math.abs(dx) > 50 || (Math.abs(dx) > 20 && vx > 0.35)) {
+          go(dx < 0 ? 1 : -1);
+        }
+      }
+      justDraggedRef.current = true;
+      requestAnimationFrame(() => {
+        justDraggedRef.current = false;
+      });
+    }
+    setIsDragging(false);
+    setDragX(0);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowLeft") go(-1);
+    if (e.key === "ArrowRight") go(1);
+  };
+
+  const progress = Math.min(1, Math.abs(dragX) / 220);
+
   return (
     <div className="container-site">
-      <div className="relative h-[460px] sm:h-[480px]" aria-live="polite">
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Client testimonials"
+        aria-live="polite"
+        tabIndex={0}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(e) => finishDrag(e, false)}
+        onPointerCancel={(e) => finishDrag(e, true)}
+        onKeyDown={onKeyDown}
+        className="relative h-[460px] touch-pan-y select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:h-[480px]"
+      >
         {items.map((t, i) => {
           const d = offset(i);
           const visible = Math.abs(d) <= 1;
+          const isIncoming = (d === 1 && dragX < 0) || (d === -1 && dragX > 0);
+          const transform =
+            d === 0
+              ? dragX !== 0
+                ? `translate(calc(-50% + ${dragX}px), calc(-50% + ${Math.abs(dragX) * 0.04}px)) rotate(${dragX * 0.03}deg) scale(${1 - progress * 0.04})`
+                : "translate(-50%, -50%)"
+              : visible && isIncoming && dragX !== 0
+                ? `translate(calc(-50% + ${d * (62 - progress * 18)}%), calc(-50% + ${22 * (1 - progress * 0.5)}px)) rotate(${d * 2.5 * (1 - progress * 0.5)}deg) scale(${0.9 + progress * 0.05})`
+                : `translate(calc(-50% + ${d * 62}%), calc(-50% + 22px)) rotate(${d * 2.5}deg) scale(0.9)`;
+          const opacity = d === 0 ? 1 - progress * 0.15 : visible ? (isIncoming && dragX !== 0 ? 0.5 + progress * 0.35 : 0.5) : 0;
+
           return (
             <div
               key={i}
               aria-hidden={d !== 0 || undefined}
-              onClick={() => d !== 0 && visible && go(d)}
+              onClick={() => !justDraggedRef.current && d !== 0 && visible && go(d)}
               className={cn(
-                "absolute top-1/2 left-1/2 h-[420px] w-[min(460px,88vw)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:h-[440px]",
-                d === 0 ? "z-20 cursor-default" : "z-10 cursor-pointer",
+                "absolute top-1/2 left-1/2 h-[420px] w-[min(460px,84vw)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:h-[440px] sm:w-[min(460px,88vw)]",
+                isDragging && "transition-none!",
+                d === 0 ? (isDragging ? "z-20 cursor-grabbing" : "z-20 cursor-grab") : "z-10 cursor-pointer",
                 !visible && "pointer-events-none",
-                d !== 0 && "max-sm:opacity-0!",
               )}
-              style={{
-                transform:
-                  d === 0
-                    ? "translate(-50%, -50%)"
-                    : `translate(calc(-50% + ${d * 62}%), calc(-50% + 22px)) rotate(${d * 2.5}deg) scale(0.9)`,
-                opacity: d === 0 ? 1 : visible ? 0.5 : 0,
-              }}
+              style={{ transform, opacity }}
             >
               <Card t={t} active={d === 0} />
             </div>
@@ -118,7 +201,19 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
         })}
       </div>
 
-      <div className="mt-10 grid items-center gap-8 border-t border-line pt-8 md:grid-cols-3">
+      <div className="mt-3 flex items-center justify-center gap-1.5 md:hidden" aria-hidden="true">
+        {items.map((_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 rounded-full transition-[width,background-color] duration-300",
+              i === active ? "w-6 bg-ink" : "w-1.5 bg-ink/20",
+            )}
+          />
+        ))}
+      </div>
+
+      <div className="mt-8 grid items-center gap-6 border-t border-line pt-8 md:mt-10 md:grid-cols-3 md:gap-8">
         <div className="flex items-center gap-3">
           {average > 0 && (
             <>
@@ -132,7 +227,7 @@ export function StaggerTestimonials({ items, clients = [] }: { items: StaggerTes
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-5">
+        <div className="hidden items-center justify-center gap-5 md:flex">
           <button
             type="button"
             onClick={() => go(-1)}

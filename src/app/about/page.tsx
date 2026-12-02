@@ -63,7 +63,7 @@ export default function AboutPage() {
               <p className="mt-1 text-[14px] text-ink-muted">{f.role}</p>
               <p className="mt-4 max-w-[44ch] text-[15px] leading-6 text-ink-muted">{f.bio}</p>
               {f.links && f.links.length > 0 && (
-                <p className="mt-5 flex gap-2">
+                <p className="mt-5 flex flex-wrap gap-2">
                   {f.links.map((l) => (
                     <a
                       key={l.href}
