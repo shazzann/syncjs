@@ -1,76 +1,160 @@
-// Generates web-ready logo files from the founder's logo JPG (brand/syncjs-logo.jpg).
-// The JPG sits on a warm off-white background, so we remove it with a
-// "colour to alpha" pass (keeps the gradient's soft edges), then crop:
-//   public/brand/syncjs-logo.png   full stacked logo, transparent
-//   public/brand/syncjs-mark.png   S+J mark only, transparent
-//   src/app/icon.png               favicon (mark)
-//   src/app/apple-icon.png         iOS home-screen icon (mark on canvas)
-// Replace with a proper SVG trace before print use. Run: npm run brand:assets
+// Generates cropped web-ready SVGs and raster fallbacks from the official
+// brand identity SVGs in brand/SYNCJS_BRAND_IDENTITY/02_Logo_Files/.
+// Outputs:
+//   public/brand/syncjs-mark.svg   tightly cropped geometric mark
+//   public/brand/syncjs-logo.svg   tightly cropped primary horizontal lockup
+//   public/brand/syncjs-mark.png   256x256 transparent mark (for OG cards & manifest)
+//   public/brand/syncjs-logo.png   1200px wide transparent primary lockup (for JSON-LD)
+//   src/app/icon.svg               adaptive light/dark favicon
+//   src/app/icon.png               256x256 transparent favicon
+//   src/app/apple-icon.png         180x180 iOS icon on #F5FAFA canvas
+// Run: npm run brand:assets
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-const SRC = "brand/syncjs-logo.jpg";
+const MARK_SRC =
+  "brand/SYNCJS_BRAND_IDENTITY/02_Logo_Files/03_Logo_Mark/SyncJS_Logo-Mark_On-Light_Transparent.svg";
+const LOGO_SRC =
+  "brand/SYNCJS_BRAND_IDENTITY/02_Logo_Files/01_Primary_Logo/SyncJS_Primary-Logo_On-Light_Transparent.svg";
+
+const INK = "#172b2d";
+const CANVAS_HEX = "#f5fafa";
 const CANVAS = { r: 0xf5, g: 0xfa, b: 0xfa, alpha: 1 };
 
-const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-const { width, height } = info;
-
-// Background = average of the four corners.
-const px = (x, y) => (y * width + x) * 4;
-const corners = [px(4, 4), px(width - 5, 4), px(4, height - 5), px(width - 5, height - 5)];
-const bg = [0, 1, 2].map((c) => corners.reduce((s, i) => s + data[i + c], 0) / corners.length);
-
-// Colour-to-alpha (GIMP style): smallest alpha that explains the pixel over bg.
-for (let i = 0; i < data.length; i += 4) {
-  let a = 0;
-  for (let c = 0; c < 3; c++) {
-    const v = data[i + c];
-    const d = v < bg[c] ? (bg[c] - v) / bg[c] : bg[c] < 255 ? (v - bg[c]) / (255 - bg[c]) : 0;
-    a = Math.max(a, d);
+function extractShapes(svgText) {
+  const shapes = [];
+  for (const match of svgText.matchAll(/<(path|rect)\b[^>]*\/?>/g)) {
+    const cleaned = match[0].replace(/\s+class="[^"]*"/g, "").replace(/\s*\/>$/, "/>");
+    shapes.push(`  ${cleaned}`);
   }
-  if (a < 0.04) a = 0; // kill JPEG noise in the background
-  for (let c = 0; c < 3 && a > 0; c++) {
-    data[i + c] = Math.round(Math.min(255, Math.max(0, (data[i + c] - bg[c]) / a + bg[c])));
-  }
-  data[i + 3] = Math.round(a * 255);
+  return shapes.join("\n");
 }
 
-// Bounding box of opaque pixels in a horizontal band.
-function bbox(y0, y1) {
-  let minX = width, minY = height, maxX = 0, maxY = 0;
-  for (let y = y0; y < y1; y++)
-    for (let x = 0; x < width; x++)
-      if (data[px(x, y) + 3] > 40) {
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+function buildSvg({ viewBox, body, fill = INK, style }) {
+  const styleBlock = style ? `\n  <style>${style}</style>` : "";
+  const groupOpen = fill ? `<g fill="${fill}">` : `<g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${styleBlock}\n  ${groupOpen}\n${body}\n  </g>\n</svg>\n`;
+}
+
+async function measureSvgBounds(svgBuffer, artboardSize = 1080) {
+  const { data, info } = await sharp(svgBuffer, { density: 144 })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  let minX = width;
+  let minY = height;
+  let maxX = 0;
+  let maxY = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] > 5) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
       }
-  return { left: minX, top: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+    }
+  }
+  const scale = artboardSize / width;
+  return {
+    x: minX * scale,
+    y: minY * scale,
+    w: (maxX - minX + 1) * scale,
+    h: (maxY - minY + 1) * scale,
+  };
 }
 
-const raw = () => sharp(data, { raw: { width, height, channels: 4 } });
-const markBox = bbox(0, Math.round(height * 0.63)); // mark sits above the wordmark
-const fullBox = bbox(0, height);
+function paddedSquareViewBox(bounds, paddingFraction) {
+  const cx = bounds.x + bounds.w / 2;
+  const cy = bounds.y + bounds.h / 2;
+  const maxDim = Math.max(bounds.w, bounds.h);
+  const side = Math.round(maxDim / (1 - 2 * paddingFraction));
+  const x = +(cx - side / 2).toFixed(3);
+  const y = +(cy - side / 2).toFixed(3);
+  return `${x} ${y} ${side} ${side}`;
+}
+
+const [markSrcText, logoSrcText] = await Promise.all([
+  readFile(MARK_SRC, "utf8"),
+  readFile(LOGO_SRC, "utf8"),
+]);
+
+const markShapes = extractShapes(markSrcText);
+const logoShapes = extractShapes(logoSrcText);
+
+// Exact geometric bounds of the 3-piece mark on its 1080x1080 artboard (5:6 ratio).
+const markBounds = { x: 294.545, y: 245.455, w: 490.91, h: 589.09 };
+
+// Measure primary lockup bounds and add a 1-unit safety margin so no curve edge clips.
+const measuredLogo = await measureSvgBounds(Buffer.from(logoSrcText));
+const margin = 1;
+const logoBounds = {
+  x: +(measuredLogo.x - margin).toFixed(2),
+  y: +(measuredLogo.y - margin).toFixed(2),
+  w: +(measuredLogo.w + margin * 2).toFixed(2),
+  h: +(measuredLogo.h + margin * 2).toFixed(2),
+};
+
+const markCroppedSvg = buildSvg({
+  viewBox: `${markBounds.x} ${markBounds.y} ${markBounds.w} ${markBounds.h}`,
+  body: markShapes,
+});
+
+const logoCroppedSvg = buildSvg({
+  viewBox: `${logoBounds.x} ${logoBounds.y} ${logoBounds.w} ${logoBounds.h}`,
+  body: logoShapes,
+});
+
+const adaptiveFaviconSvg = buildSvg({
+  viewBox: paddedSquareViewBox(markBounds, 0.08),
+  fill: null,
+  style: `.m{fill:${INK}}@media(prefers-color-scheme:dark){.m{fill:${CANVAS_HEX}}}`,
+  body: markShapes.replace(/<(path|rect)\b/g, '<$1 class="m"'),
+});
 
 await mkdir("public/brand", { recursive: true });
 
-await raw().extract(fullBox).png().toFile("public/brand/syncjs-logo.png");
+await Promise.all([
+  writeFile("public/brand/syncjs-mark.svg", markCroppedSvg, "utf8"),
+  writeFile("public/brand/syncjs-logo.svg", logoCroppedSvg, "utf8"),
+  writeFile("src/app/icon.svg", adaptiveFaviconSvg, "utf8"),
+]);
 
-const markBuf = await raw().extract(markBox).png().toBuffer();
-const side = Math.max(markBox.width, markBox.height);
-const square = (pad, background) =>
-  sharp(markBuf).extend({
-    top: Math.round((side - markBox.height) / 2 + pad),
-    bottom: Math.round((side - markBox.height) / 2 + pad),
-    left: Math.round((side - markBox.width) / 2 + pad),
-    right: Math.round((side - markBox.width) / 2 + pad),
-    background,
-  });
+// Raster fallbacks rendered at high vector density.
+const markOgSvg = buildSvg({
+  viewBox: paddedSquareViewBox(markBounds, 0.04),
+  body: markShapes,
+});
 
-const clear = { r: 0, g: 0, b: 0, alpha: 0 };
-await square(0, clear).resize(256).png({ palette: true, quality: 95, compressionLevel: 9 }).toFile("public/brand/syncjs-mark.png");
-await square(0, clear).png({ compressionLevel: 9 }).toFile("public/brand/syncjs-mark-lg.png");
-await sharp(await square(Math.round(side * 0.04), clear).png().toBuffer()).resize(256, 256).png({ palette: true, quality: 95, compressionLevel: 9 }).toFile("src/app/icon.png");
-await sharp(await square(Math.round(side * 0.18), CANVAS).flatten({ background: CANVAS }).png().toBuffer())
-  .resize(180, 180).png().toFile("src/app/apple-icon.png");
+const markFaviconPngSvg = buildSvg({
+  viewBox: paddedSquareViewBox(markBounds, 0.08),
+  body: markShapes,
+});
 
-console.log("bg", bg.map(Math.round), "mark", markBox, "full", fullBox);
+const appleIconSvg = buildSvg({
+  viewBox: paddedSquareViewBox(markBounds, 0.18),
+  body: markShapes,
+});
+
+await Promise.all([
+  sharp(Buffer.from(markOgSvg), { density: 300 })
+    .resize(256, 256)
+    .png({ palette: true, quality: 95, compressionLevel: 9 })
+    .toFile("public/brand/syncjs-mark.png"),
+  sharp(Buffer.from(logoCroppedSvg), { density: 300 })
+    .resize({ width: 1200 })
+    .png({ compressionLevel: 9 })
+    .toFile("public/brand/syncjs-logo.png"),
+  sharp(Buffer.from(markFaviconPngSvg), { density: 300 })
+    .resize(256, 256)
+    .png({ palette: true, quality: 95, compressionLevel: 9 })
+    .toFile("src/app/icon.png"),
+  sharp(Buffer.from(appleIconSvg), { density: 300 })
+    .resize(180, 180)
+    .flatten({ background: CANVAS })
+    .png({ compressionLevel: 9 })
+    .toFile("src/app/apple-icon.png"),
+]);
+
+console.log("markBounds", markBounds, "logoBounds", logoBounds);

@@ -40,7 +40,7 @@ Everything marked `PLACEHOLDER` in `src/content/` must be replaced. The design s
 - [ ] Real testimonials with names, with written permission (`testimonials.ts`)
 - [ ] Domain, email, location, founding year, social links (`site.ts`)
 - [ ] Hero product image: `HeroDashboard` in `src/components/product-frame.tsx` is a coded mock-up; swap for a real screenshot if you have one
-- [ ] Logo: `brand/syncjs-logo.jpg` is converted to transparent PNGs by `npm run brand:assets`. Get an SVG trace for sharper rendering and print
+- [x] Logo: cropped SVG mark and primary logo generated from `brand/SYNCJS_BRAND_IDENTITY/` via `npm run brand:assets`
 - [ ] Contact form: create a Gmail App Password (myaccount.google.com/apppasswords), then set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Vercel
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain (canonical URLs, sitemap, social cards depend on it)
 - [ ] Submit `https://<domain>/sitemap.xml` in Google Search Console

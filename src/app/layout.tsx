@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   creator: site.name,
   publisher: site.name,
   category: "technology",
-  alternates: { canonical: site.url },
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -30,6 +29,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: `${site.name} · ${site.tagline}`, description: site.description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   formatDetection: { telephone: false, email: false, address: false },
 };
 

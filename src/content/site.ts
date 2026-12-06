@@ -1,12 +1,22 @@
 // Company-wide facts. Everything marked PLACEHOLDER must be confirmed before launch.
 
+function resolveSiteUrl(): string {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+      : "https://syncjs.com");
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return withProtocol.replace(/\/+$/, "");
+}
+
 export const site = {
   name: "SyncJS",
   legalName: "SyncJS", // PLACEHOLDER: registered company name
   tagline: "Software that holds up.",
   description:
     "SyncJS designs, builds and looks after websites, web apps and internal tools for growing businesses. Fixed scope, weekly demos, the same people after launch.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://syncjs.com").replace(/\/$/, ""), // PLACEHOLDER domain
+  url: resolveSiteUrl(),
   email: "syncjs.dev@gmail.com",
   phone: "+94 77 127 2725",
   phones: [

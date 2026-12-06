@@ -16,14 +16,15 @@ export function pageMetadata({
   publishedTime?: string;
 }): Metadata {
   const url = absoluteUrl(path);
+  const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
   return {
-    title,
+    ...(title ? { title } : {}),
     description,
     alternates: { canonical: url },
     openGraph: {
       type,
       url,
-      title: title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`,
+      title: fullTitle,
       description,
       siteName: site.name,
       locale: "en_US",
@@ -31,7 +32,7 @@ export function pageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`,
+      title: fullTitle,
       description,
     },
   };
@@ -66,8 +67,21 @@ export function organizationJsonLd() {
       addressCountry: site.location.countryCode,
     },
     areaServed: "Worldwide",
-    knowsAbout: ["Web development", "Web applications", "Internal tools", "Mobile apps", "SEO", "Next.js", "React", "Node.js", "PostgreSQL"],
-    sameAs: site.social.map((s) => s.href),
+    knowsAbout: [
+      "E-commerce",
+      "AI automation",
+      "WhatsApp automation",
+      "Web development",
+      "Web applications",
+      "Internal tools",
+      "Mobile apps",
+      "SEO",
+      "Next.js",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+    ],
+    ...(site.social.length > 0 ? { sameAs: site.social.map((s) => s.href) } : {}),
   };
 }
 

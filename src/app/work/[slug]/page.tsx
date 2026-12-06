@@ -65,6 +65,7 @@ export default async function CaseStudyPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "CreativeWork",
             name: work.title,
+            description: work.summary,
             abstract: work.summary,
             url: absoluteUrl(`/work/${work.slug}`),
             dateCreated: String(work.year),
