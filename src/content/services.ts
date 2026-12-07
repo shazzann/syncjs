@@ -22,7 +22,7 @@ export const services: Service[] = [
     deliverables: ["Storefront and checkout", "Card, COD and bank transfer", "Admin for orders and stock"],
     stack: ["next.js", "supabase", "payments.lk / payhere"],
     timeline: "4-10 weeks",
-    startingPrice: "From LKR 65,000",
+    startingPrice: "From LKR 75,000",
   },
   {
     slug: "ai-whatsapp-automation",
