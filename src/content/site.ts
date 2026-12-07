@@ -1,11 +1,7 @@
 // Company-wide facts. Everything marked PLACEHOLDER must be confirmed before launch.
 
 function resolveSiteUrl(): string {
-  const raw =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
-      : "https://syncjs.com");
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://syncjs.dev";
   const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   return withProtocol.replace(/\/+$/, "");
 }
