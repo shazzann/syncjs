@@ -17,7 +17,7 @@ export const founders: Person[] = [
     role: "Co-founder · engineering & AI",
     bio: "Leads system architecture, backend engineering, and code review at SyncJS. Computer Science & Engineering undergraduate at the University of Moratuwa, focused on scalable APIs, internal tools, and applied AI.",
     focus: ["architecture", "backend & APIs", "applied AI"],
-    photo: "/team/cofounder-1-46b9cba7.webp",
+    photo: "/team/cofounder-1-42394f18.webp",
     links: [
       { label: "Portfolio", href: "https://shazanshaheed.dev/" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/shazanshaheed/" },
